@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration | Template Universel</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    
+    <style>
+        :root {
+            --primary: #f97316;
+            --primary-dark: #ea580c;
+            --secondary: #dc2626;
+            --dark: #111827;
+            --dark-light: #1f2937;
+            --gray-900: #111827;
+            --gray-700: #374151;
+            --gray-600: #4b5563;
+            --gray-500: #6b7280;
+            --gray-400: #9ca3af;
+            --gray-300: #d1d5db;
+            --gray-200: #e5e7eb;
+            --gray-100: #f3f4f6;
+            --gray-50: #f9fafb;
+            --white: #ffffff;
+            --success: #10b981;
+            --error: #ef4444;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--gray-100); color: var(--gray-900); line-height: 1.5; }
+        
+        /* ========================================
+           LOGIN SCREEN - Z-INDEX TRÈS ÉLEVÉ
+        ======================================== */
+        .login-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 2147483647;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--dark-light) 0%, var(--dark) 100%);
+        }
+        
+        .login-box {
+            background: white;
+            padding: 48px;
+            border-radius: var(--radius-xl);
+            width: 90%;
+            max-width: 420px;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .login-logo {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            font-weight: 800;
+            margin: 0 auto 24px;
+        }
+        
+        .login-box h2 { text-align: center; margin-bottom: 8px; color: var(--dark); font-size: 24px; }
+        .login-box > p { text-align: center; color: var(--gray-500); margin-bottom: 32px; font-size: 14px; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--gray-700); font-size: 14px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(249,115,22,0.1);
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -10px rgba(249,115,22,0.5); }
+        
+        .login-error {
+            color: var(--error);
+            text-align: center;
+            margin-top: 16px;
+            font-size: 14px;
+            padding: 12px;
+            background: #fef2f2;
+            border-radius: var(--radius-md);
+            display: none;
+        }
+        .login-error.show { display: block; }
+        
+        /* ========================================
+           ADMIN PANEL - Z-INDEX TRÈS ÉLEVÉ
+        ======================================== */
+        .admin-panel {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2147483646;
+            background: var(--gray-100);
+            overflow-y: auto;
+        }
+        
+        .admin-header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: white;
+            padding: 16px 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        
+        .admin-brand { display: flex; align-items: center; gap: 12px; }
+        .admin-brand-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .admin-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+        .admin-nav button {
+            padding: 10px 18px;
+            border: none;
+            background: var(--gray-100);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--gray-600);
+            transition: all 0.3s;
+        }
+        .admin-nav button:hover { background: var(--gray-200); color: var(--dark); }
+        .admin-nav button.active { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; }
+        
+        .btn-logout {
+            padding: 10px 20px;
+            background: #fef2f2;
+            color: var(--error);
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-logout:hover { background: #fee2e2; }
+        
+        .admin-content { padding: 24px; max-width: 1400px; margin: 0 auto; }
+        
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* ========================================
+           LAYOUT EN COLONNES - 3 COLONNES
+        ======================================== */
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        
+        @media (max-width: 1200px) {
+            .admin-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 768px) {
+            .admin-grid { grid-template-columns: 1fr; }
+            .admin-header { flex-direction: column; align-items: stretch; }
+            .admin-nav { justify-content: center; }
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-200);
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+        
+        .form-group small {
+            display: block;
+            font-size: 12px;
+            color: var(--gray-500);
+            margin-top: 4px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -8px rgba(249,115,22,0.5); }
+        .btn-secondary { background: var(--gray-100); color: var(--gray-700); }
+        .btn-secondary:hover { background: var(--gray-200); }
+        .btn-danger { background: #fef2f2; color: var(--error); }
+        .btn-danger:hover { background: #fee2e2; }
+        
+        /* Couleurs */
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            background: white;
+        }
+        .color-picker-wrapper input[type="color"] {
+            width: 48px;
+            height: 40px;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+        }
+        .color-value { font-family: monospace; font-size: 14px; color: var(--gray-600); }
+        
+        /* Navigation items */
+        .nav-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        .nav-item input { flex: 1; }
+        
+        /* Map preview */
+        #mapPreview {
+            height: 300px;
+            width: 100%;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--gray-200);
+            margin-top: 16px;
+        }
+        
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 100px;
+            right: 24px;
+            z-index: 2147483647;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .toast {
+            background: white;
+            padding: 16px 20px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            border-left: 4px solid var(--success);
+            animation: slideIn 0.3s;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .toast.error { border-left-color: var(--error); }
+        
+        /* Stats grid */
+        .stats-preview {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+        @media (max-width: 768px) {
+            .stats-preview { grid-template-columns: repeat(2, 1fr); }
+        }
+        .stat-preview-item {
+            background: var(--gray-50);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+        .stat-preview-item .number {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .stat-preview-item .label {
+            font-size: 12px;
+            color: var(--gray-500);
+            margin-top: 4px;
+        }
+        
+        /* Section Devis */
+        .leads-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .lead-item {
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--primary);
+        }
+        .lead-item.processed {
+            border-left-color: var(--success);
+            opacity: 0.7;
+        }
+        .lead-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .lead-status {
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .lead-status.new {
+            background: #ffedd5;
+            color: #ea580c;
+        }
+        .lead-status.processed {
+            background: #d1fae5;
+            color: #059669;
+        }
+        .lead-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .lead-actions button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- ========================================
+       LOGIN SCREEN
+    ======================================== -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <div class="login-logo">🎨</div>
+            <h2>Administration</h2>
+            <p>Template Universel White-Label</p>
+            <form id="loginForm" onsubmit="return false;">
+                <div class="form-group">
+                    <label>Identifiant</label>
+                    <input type="text" id="loginUsername" placeholder="Votre identifiant" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="loginPassword" placeholder="••••" required autocomplete="off">
+                </div>
+                <button type="submit" class="btn-login" id="loginBtn">Connexion</button>
+                <div class="login-error" id="loginError">❌ Identifiants incorrects</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================
+       ADMIN PANEL
+    ======================================== -->
+    <div class="admin-panel" id="adminPanel">
+        <header class="admin-header">
+            <div class="admin-brand">
+                <div class="admin-brand-logo">🎨</div>
+                <div>
+                    <h1 style="font-size: 18px; font-weight: 700;">Panneau Admin</h1>
+                    <p style="font-size: 13px; color: var(--gray-500);">Template Universel</p>
+                </div>
+            </div>
+            <nav class="admin-nav">
+                <button class="active" onclick="showSection('header')">📝 Header</button>
+                <button onclick="showSection('hero')">🖼️ Hero</button>
+                <button onclick="showSection('services')">🛠️ Services</button>
+                <button onclick="showSection('portfolio')">📸 Réalisations</button>
+                <button onclick="showSection('navigation')">🧭 Navigation</button>
+                <button onclick="showSection('colors')">🎨 Couleurs</button>
+                <button onclick="showSection('map')">🗺️ Carte</button>
+                <button onclick="showSection('stats')">📊 Stats</button>
+                <button onclick="showSection('leads')">📋 Devis</button>
+            </nav>
+            <button class="btn-logout" onclick="logout()">🚪 Déconnexion</button>
+        </header>
+
+        <main class="admin-content">
+            <!-- ========================================
+               SECTION HEADER
+            ======================================== -->
+            <section class="section active" id="headerSection">
+                <div class="admin-grid">
+                    <div class="card">
+                        <h3 class="card-title">🏢 Logo & Identité</h3>
+                        <form id="headerForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Texte Logo (carré)</label>
+                                    <input type="text" id="headerLogoText" maxlength="4">
+                                    <small>Ex: CBR, ABC, etc.</small>
+                                </div>
+                                <div class="form-group">
+                                    <label>Nom de l'entreprise</label>
+                                    <input type="text" id="headerCompanyName">
+                                    <small>Ex: C.B.R. Île-de-France</small>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Sous-titre / Tagline</label>
+                                    <input type="text" id="headerTagline">
+                                    <small>Ex: Maçonnerie & Rénovation</small>
+                                </div>
+                                <div class="form-group">
+                                    <label>Numéro de téléphone</label>
+                                    <input type="tel" id="headerPhone">
+                                    <small>Ex: 06 12 34 56 78</small>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">💾 Sauvegarder</button>
+                        </form>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">👁️ Aperçu Header</h3>
+                        <div style="background: white; padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--gray-200);">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div id="previewLogoBox" style="width: 48px; height: 48px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 16px;">CBR</div>
+                                <div>
+                                    <div id="previewCompanyName" style="font-weight: 700; font-size: 16px;">C.B.R. Île-de-France</div>
+                                    <div id="previewTagline" style="font-size: 13px; color: var(--gray-500);">Maçonnerie & Rénovation</div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gray-100);">
+                                <span id="previewPhone" style="display: inline-block; padding: 10px 20px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; border-radius: var(--radius-md); font-weight: 600; font-size: 14px;">06 12 34 56 78</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">📋 Instructions</h3>
+                        <div style="font-size: 14px; color: var(--gray-600); line-height: 1.8;">
+                            <p><strong>Texte Logo :</strong> 2-4 caractères affichés dans le carré coloré.</p>
+                            <p style="margin-top: 12px;"><strong>Nom entreprise :</strong> Apparaît à côté du logo.</p>
+                            <p style="margin-top: 12px;"><strong>Sous-titre :</strong> Description courte sous le nom.</p>
+                            <p style="margin-top: 12px;"><strong>Téléphone :</strong> Affiché dans le bouton orange.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================
+               SECTION HERO
+            ======================================== -->
+            <section class="section" id="heroSection">
+                <div class="admin-grid">
+                    <div class="card">
+                        <h3 class="card-title">🖼️ Contenu Hero</h3>
+                        <form id="heroForm">
+                            <div class="form-group">
+                                <label>Badge (petit texte en haut)</label>
+                                <input type="text" id="heroBadge">
+                                <small>Ex: L'excellence en maçonnerie depuis 15 ans</small>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Titre principal</label>
+                                    <input type="text" id="heroTitle">
+                                    <small>Ex: Votre Projet de Construction</small>
+                                </div>
+                                <div class="form-group">
+                                    <label>Titre en couleur</label>
+                                    <input type="text" id="heroTitleHighlight">
+                                    <small>Ex: Entre des Mains Expertes</small>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea id="heroDescription" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>URL Image de fond</label>
+                                <input type="url" id="heroBackground">
+                                <small>Laissez vide pour l'image par défaut</small>
+                            </div>
+                            <hr style="border: none; border-top: 1px solid var(--gray-200); margin: 20px 0;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Bouton 1 - Texte</label>
+                                    <input type="text" id="heroBtn1Text">
+                                </div>
+                                <div class="form-group">
+                                    <label>Bouton 1 - Lien</label>
+                                    <input type="text" id="heroBtn1Url" placeholder="contact.html">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Bouton 2 - Texte</label>
+                                    <input type="text" id="heroBtn2Text">
+                                </div>
+                                <div class="form-group">
+                                    <label>Bouton 2 - Lien</label>
+                                    <input type="text" id="heroBtn2Url" placeholder="realisations.html">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">💾 Sauvegarder</button>
+                        </form>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">👁️ Aperçu Hero</h3>
+                        <div style="background: linear-gradient(135deg, var(--dark) 0%, var(--dark-light) 100%); padding: 30px; border-radius: var(--radius-md); text-align: center; color: white; position: relative; overflow: hidden;">
+                            <div id="previewHeroBg" style="position: absolute; inset: 0; opacity: 0.3; background-size: cover; background-position: center;"></div>
+                            <div style="position: relative; z-index: 1;">
+                                <span id="previewHeroBadge" style="display: inline-block; padding: 6px 14px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 50px; font-size: 12px; margin-bottom: 16px;">Badge</span>
+                                <h2 id="previewHeroTitle" style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">Titre</h2>
+                                <p id="previewHeroTitleHighlight" style="font-size: 24px; font-weight: 800; background: linear-gradient(135deg, var(--primary) 0%, #fbbf24 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 16px;">Titre coloré</p>
+                                <p id="previewHeroDesc" style="font-size: 14px; opacity: 0.8; margin-bottom: 20px;">Description</p>
+                                <div style="display: flex; gap: 12px; justify-content: center;">
+                                    <span id="previewHeroBtn1" style="padding: 12px 24px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: var(--radius-md); font-weight: 600; font-size: 14px;">Bouton 1</span>
+                                    <span id="previewHeroBtn2" style="padding: 12px 24px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); border-radius: var(--radius-md); font-weight: 600; font-size: 14px;">Bouton 2</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">📋 Instructions</h3>
+                        <div style="font-size: 14px; color: var(--gray-600); line-height: 1.8;">
+                            <p><strong>Badge :</strong> Petit texte d'accroche en haut de la section.</p>
+                            <p style="margin-top: 12px;"><strong>Titre principal :</strong> Texte principal en blanc.</p>
+                            <p style="margin-top: 12px;"><strong>Titre coloré :</strong> Texte avec dégradé orange.</p>
+                            <p style="margin-top: 12px;"><strong>Image de fond :</strong> URL d'une image (Unsplash recommandé).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================
+               SECTION SERVICES
+            ======================================== -->
+            <section class="section" id="servicesSection">
+                <div class="admin-grid" style="grid-template-columns: 1fr;">
+                    <div class="card">
+                        <h3 class="card-title">🛠️ Gestion des Services</h3>
+                        <div id="servicesContainer">
+                            <!-- Services générés dynamiquement -->
+                        </div>
+                        <button type="button" class="btn btn-secondary" onclick="addService()" style="margin-top: 16px;">+ Ajouter un service</button>
+                        <hr style="border: none; border-top: 1px solid var(--gray-200); margin: 20px 0;">
+                        <button type="button" class="btn btn-primary" onclick="saveServices()">💾 Sauvegarder les services</button>
+                    </div>
+                </div>
+                
+                <div class="admin-grid" style="margin-top: 24px;">
+                    <div class="card">
+                        <h3 class="card-title">👁️ Aperçu Services</h3>
+                        <div id="previewServices" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+                            <!-- Aperçu généré dynamiquement -->
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">📋 Instructions</h3>
+                        <div style="font-size: 14px; color: var(--gray-600); line-height: 1.8;">
+                            <p><strong>Icône :</strong> Emoji représentant le service (ex: 🏗️, 🔨, 🚜).</p>
+                            <p style="margin-top: 12px;"><strong>Titre :</strong> Nom du service.</p>
+                            <p style="margin-top: 12px;"><strong>Description :</strong> Texte descriptif du service.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================
+               SECTION RÉALISATIONS (PORTFOLIO)
+            ======================================== -->
+            <section class="section" id="portfolioSection">
+                <div class="admin-grid" style="grid-template-columns: 1fr;">
+                    <div class="card">
+                        <h3 class="card-title">📸 Gestion des Réalisations</h3>
+                        <div id="portfolioContainer">
+                            <!-- Portfolio généré dynamiquement -->
+                        </div>
+                        <button type="button" class="btn btn-secondary" onclick="addPortfolioItem()" style="margin-top: 16px;">+ Ajouter une réalisation</button>
+                        <hr style="border: none; border-top: 1px solid var(--gray-200); margin: 20px 0;">
+                        <button type="button" class="btn btn-primary" onclick="savePortfolio()">💾 Sauvegarder les réalisations</button>
+                    </div>
+                </div>
+                
+                <div class="admin-grid" style="margin-top: 24px;">
+                    <div class="card">
+                        <h3 class="card-title">👁️ Aperçu Réalisations</h3>
+                        <div id="previewPortfolio" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+                            <!-- Aperçu généré dynamiquement -->
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">📋 Instructions</h3>
+                        <div style="font-size: 14px; color: var(--gray-600); line-height: 1.8;">
+                            <p><strong>Image :</strong> URL de l'image (Unsplash recommandé).</p>
+                            <p style="margin-top: 12px;"><strong>Titre :</strong> Nom du projet.</p>
+                            <p style="margin-top: 12px;"><strong>Catégorie :</strong> Type de projet (ex: Rénovation, Maçonnerie).</p>
+                            <p style="margin-top: 12px;"><strong>Description :</strong> Détails du projet.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================
+               SECTION NAVIGATION
+            ======================================== -->
+            <section class="section" id="navigationSection">
+                <div class="admin-grid">
+                    <div class="card">
+                        <h3 class="card-title">🧭 Menu de Navigation</h3>
+                        <form id="navForm">
+                            <div id="navItemsContainer">
+                                <!-- Items générés dynamiquement -->
+                            </div>
+                            <button type="button" class="btn btn-secondary" onclick="addNavItem()" style="margin-top: 16px;">+ Ajouter un onglet</button>
+                            <hr style="border: none; border-top: 1px solid var(--gray-200); margin: 20px 0;">
+                            <button type="submit" class="btn btn-primary">💾 Sauvegarder</button>
+                        </form>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">👁️ Aperçu Navigation</h3>
+                        <div id="previewNav" style="display: flex; gap: 8px; flex-wrap: wrap; padding: 20px; background: white; border-radius: var(--radius-md); border: 1px solid var(--gray-200);">
+                            <!-- Aperçu généré dynamiquement -->
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">📋 Instructions</h3>
+                        <div style="font-size: 14px; color: var(--gray-600); line-height: 1.8;">
+                            <p><strong>Label :</strong> Nom affiché dans le menu.</p>
+                            <p style="margin-top: 12px;"><strong>URL :</strong> Page de destination (ex: services.html).</p>
+                            <p style="margin-top: 12px;"><strong>Ordre :</strong> Les onglets apparaissent dans l'ordre de la liste.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================
+               SECTION COULEURS
+            ======================================== -->
+            <section class="section" id="colorsSection">
+                <div class="admin-grid">
+                    <div class="card">
+                        <h3 class="card-title">🎨 Couleurs du Site</h3>
+                        <form id="colorsForm">
+                            <div class="form-group">
+                                <label>Couleur Principale</label>
+                                <div class="color-picker-wrapper">
+                                    <input type="color" id="colorPrimary">
+                                    <span class="color-value" id="colorPrimaryValue">#f97316</span>
+                                </div>
+                                <small>Boutons principaux, accents</small>
+                            </div>
+                            <div class="form-group">
+                                <label>Couleur Secondaire</label>
+                                <div class="color-picker-wrapper">
+                                    <input type="color" id="colorSecondary">
+                                    <span class="color-value" id="colorSecondaryValue">#dc2626</span>
+                                </div>
+                                <small>Marqueurs, alertes</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary">💾 Sauvegarder</button>
+                        </form>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">👁️ Aperçu Couleurs</h3>
+                        <div style="padding: 20px; background: white; border-radius: var(--radius-md); border: 1px solid var(--gray-200);">
+                            <div style="display: flex; gap: 16px; margin-bottom: 20px;">
+                                <div style="flex: 1; text-align: center;">
+                                    <div id="previewColorPrimary" style="height: 80px; border-radius: var(--radius-md); margin-bottom: 8px;"></div>
+                                    <small>Principale</small>
+                                </div>
+                                <div style="flex: 1; text-align: center;">
+                                    <div id="previewColorSecondary" style="height: 80px; border-radius: var(--radius-md); margin-bottom: 8px;"></div>
+                                    <small>Secondaire</small>
+                                </div>
+                            </div>
+                            <div style="padding: 16px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: var(--radius-md); color: white; text-align: center; font-weight: 600;">
+                                Dégradé Principal → Secondaire
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">📋 Instructions</h3>
+                        <div style="font-size: 14px; color: var(--gray-600); line-height: 1.8;">
+                            <p><strong>Principale :</strong> Couleur des boutons et accents principaux.</p>
+                            <p style="margin-top: 12px;"><strong>Secondaire :</strong> Couleur des marqueurs et éléments secondaires.</p>
+                            <p style="margin-top: 12px;">Le dégradé entre les deux couleurs est utilisé pour les boutons importants.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================
+               SECTION CARTE
+            ======================================== -->
+            <section class="section" id="mapSection">
+                <div class="admin-grid">
+                    <div class="card">
+                        <h3 class="card-title">🗺️ Configuration Carte</h3>
+                        <form id="mapForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Latitude</label>
+                                    <input type="number" id="mapLatitude" step="0.0001">
+                                </div>
+                                <div class="form-group">
+                                    <label>Longitude</label>
+                                    <input type="number" id="mapLongitude" step="0.0001">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Zoom (1-19)</label>
+                                    <input type="number" id="mapZoom" min="1" max="19">
+                                </div>
+                                <div class="form-group">
+                                    <label>Titre du marqueur</label>
+                                    <input type="text" id="mapMarkerTitle">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Adresse affichée</label>
+                                <input type="text" id="mapMarkerAddress">
+                            </div>
+                            <div style="display: flex; gap: 12px;">
+                                <button type="button" class="btn btn-secondary" onclick="previewMap()">👁️ Aperçu</button>
+                                <button type="submit" class="btn btn-primary">💾 Sauvegarder</button>
+                            </div>
+                        </form>
+                        <div style="margin-top: 20px; padding: 16px; background: #eff6ff; border-radius: var(--radius-md);">
+                            <p style="font-size: 13px; color: #1e40af; margin: 0;">
+                                <strong>💡 Astuce :</strong> Trouvez vos coordonnées sur <a href="https://www.google.com/maps" target="_blank" style="color: #3b82f6;">Google Maps</a> → clic droit sur l'emplacement
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">👁️ Aperçu Carte</h3>
+                        <div id="mapPreview"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">📋 Instructions</h3>
+                        <div style="font-size: 14px; color: var(--gray-600); line-height: 1.8;">
+                            <p><strong>Latitude/Longitude :</strong> Coordonnées GPS de votre entreprise.</p>
+                            <p style="margin-top: 12px;"><strong>Zoom :</strong> Niveau de zoom (16 recommandé).</p>
+                            <p style="margin-top: 12px;"><strong>Titre :</strong> Nom affiché sur le marqueur.</p>
+                            <p style="margin-top: 12px;"><strong>Adresse :</strong> Adresse complète affichée.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================
+               SECTION STATS
+            ======================================== -->
+            <section class="section" id="statsSection">
+                <div class="admin-grid">
+                    <div class="card">
+                        <h3 class="card-title">📊 Statistiques</h3>
+                        <form id="statsForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Années d'expérience</label>
+                                    <input type="number" id="statsExperience">
+                                </div>
+                                <div class="form-group">
+                                    <label>Projets réalisés</label>
+                                    <input type="number" id="statsProjects">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>% Satisfaction clients</label>
+                                    <input type="number" id="statsSatisfaction" min="0" max="100">
+                                </div>
+                                <div class="form-group">
+                                    <label>Projets cette année</label>
+                                    <input type="number" id="statsThisYear">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">💾 Sauvegarder</button>
+                        </form>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">👁️ Aperçu Stats</h3>
+                        <div class="stats-preview">
+                            <div class="stat-preview-item">
+                                <div class="number" id="previewStatExp">15+</div>
+                                <div class="label">Années d'expérience</div>
+                            </div>
+                            <div class="stat-preview-item">
+                                <div class="number" id="previewStatProj">370+</div>
+                                <div class="label">Projets Réalisés</div>
+                            </div>
+                            <div class="stat-preview-item">
+                                <div class="number" id="previewStatSat">98%</div>
+                                <div class="label">Clients Satisfaits</div>
+                            </div>
+                            <div class="stat-preview-item">
+                                <div class="number" id="previewStatYear">45</div>
+                                <div class="label">Projets cette année</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title">📋 Instructions</h3>
+                        <div style="font-size: 14px; color: var(--gray-600); line-height: 1.8;">
+                            <p>Ces statistiques s'affichent sous la section Hero.</p>
+                            <p style="margin-top: 12px;">Elles sont automatiquement animées lors du scroll.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================
+               SECTION DEVIS/LEADS
+            ======================================== -->
+            <section class="section" id="leadsSection">
+                <div class="admin-grid" style="grid-template-columns: 1fr;">
+                    <div class="card">
+                        <h3 class="card-title">📋 Demandes de Devis Reçues</h3>
+                        <div id="leadsContainer" class="leads-list">
+                            <!-- Leads générés dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="app.js"></script>
+    <script>
+        // ========================================
+        // ADMIN JAVASCRIPT
+        // ========================================
+        
+        let previewMapInstance = null;
+        let previewMarker = null;
+        
+        // ========================================
+        // INITIALISATION
+        // ========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vérifie si déjà connecté
+            if (AdminAuth.isLoggedIn()) {
+                showAdminPanel();
+            }
+            
+            // Formulaire de login
+            const loginForm = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+            
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleLogin();
+            });
+            
+            // Enter key sur les inputs
+            document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleLogin();
+                }
+            });
+            
+            // Formulaires
+            document.getElementById('headerForm').addEventListener('submit', saveHeader);
+            document.getElementById('heroForm').addEventListener('submit', saveHero);
+            document.getElementById('navForm').addEventListener('submit', saveNavigation);
+            document.getElementById('colorsForm').addEventListener('submit', saveColors);
+            document.getElementById('mapForm').addEventListener('submit', saveMap);
+            document.getElementById('statsForm').addEventListener('submit', saveStats);
+            
+            // Live preview couleurs
+            document.getElementById('colorPrimary').addEventListener('input', updateColorPreview);
+            document.getElementById('colorSecondary').addEventListener('input', updateColorPreview);
+            
+            // Live preview header
+            ['headerLogoText', 'headerCompanyName', 'headerTagline', 'headerPhone'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateHeaderPreview);
+            });
+            
+            // Live preview hero
+            ['heroBadge', 'heroTitle', 'heroTitleHighlight', 'heroDescription', 'heroBackground', 'heroBtn1Text', 'heroBtn2Text'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateHeroPreview);
+            });
+            
+            // Live preview stats
+            ['statsExperience', 'statsProjects', 'statsSatisfaction', 'statsThisYear'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateStatsPreview);
+            });
+        });
+        
+        // ========================================
+        // CONNEXION
+        // ========================================
+        function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            console.log('=== LOGIN ATTEMPT ===');
+            console.log('Username:', username);
+            console.log('Password:', password);
+            
+            const result = AdminAuth.login(username, password);
+            
+            if (result.success) {
+                showAdminPanel();
+                showToast('Connexion réussie !', 'success');
+            } else {
+                document.getElementById('loginError').classList.add('show');
+                document.getElementById('loginPassword').value = '';
+                document.getElementById('loginPassword').focus();
+            }
+        }
+        
+        function showAdminPanel() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+            loadAllData();
+        }
+        
+        function logout() {
+            AdminAuth.logout();
+            location.reload();
+        }
+        
+        // ========================================
+        // NAVIGATION SECTIONS
+        // ========================================
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId + 'Section').classList.add('active');
+            
+            document.querySelectorAll('.admin-nav button').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (sectionId === 'map') setTimeout(initMapPreview, 100);
+            if (sectionId === 'leads') renderLeads();
+            if (sectionId === 'services') renderServices();
+            if (sectionId === 'portfolio') renderPortfolio();
+        }
+        
+        // ========================================
+        // CHARGEMENT DES DONNÉES
+        // ========================================
+        function loadAllData() {
+            const config = getConfig();
+            
+            // Header
+            document.getElementById('headerLogoText').value = config.header.logoText;
+            document.getElementById('headerCompanyName').value = config.header.companyName;
+            document.getElementById('headerTagline').value = config.header.companyTagline;
+            document.getElementById('headerPhone').value = config.header.phone;
+            updateHeaderPreview();
+            
+            // Hero
+            document.getElementById('heroBadge').value = config.hero.badge;
+            document.getElementById('heroTitle').value = config.hero.title;
+            document.getElementById('heroTitleHighlight').value = config.hero.titleHighlight;
+            document.getElementById('heroDescription').value = config.hero.description;
+            document.getElementById('heroBackground').value = config.hero.backgroundImage;
+            document.getElementById('heroBtn1Text').value = config.hero.button1.text;
+            document.getElementById('heroBtn1Url').value = config.hero.button1.url;
+            document.getElementById('heroBtn2Text').value = config.hero.button2.text;
+            document.getElementById('heroBtn2Url').value = config.hero.button2.url;
+            updateHeroPreview();
+            
+            // Navigation
+            renderNavItems(config.navigation.items);
+            updateNavPreview();
+            
+            // Couleurs
+            document.getElementById('colorPrimary').value = config.colors.primary;
+            document.getElementById('colorPrimaryValue').textContent = config.colors.primary;
+            document.getElementById('colorSecondary').value = config.colors.secondary;
+            document.getElementById('colorSecondaryValue').textContent = config.colors.secondary;
+            updateColorPreview();
+            
+            // Map
+            document.getElementById('mapLatitude').value = config.map.latitude;
+            document.getElementById('mapLongitude').value = config.map.longitude;
+            document.getElementById('mapZoom').value = config.map.zoom;
+            document.getElementById('mapMarkerTitle').value = config.map.markerTitle;
+            document.getElementById('mapMarkerAddress').value = config.map.markerAddress;
+            
+            // Stats
+            document.getElementById('statsExperience').value = config.stats.experience;
+            document.getElementById('statsProjects').value = config.stats.projects;
+            document.getElementById('statsSatisfaction').value = config.stats.satisfaction;
+            document.getElementById('statsThisYear').value = config.stats.thisYear;
+            updateStatsPreview();
+        }
+        
+        // ========================================
+        // SAUVEGARDES
+        // ========================================
+        function saveHeader(e) {
+            e.preventDefault();
+            const config = getConfig();
+            config.header.logoText = document.getElementById('headerLogoText').value;
+            config.header.companyName = document.getElementById('headerCompanyName').value;
+            config.header.companyTagline = document.getElementById('headerTagline').value;
+            config.header.phone = document.getElementById('headerPhone').value;
+            config.company.phone = document.getElementById('headerPhone').value;
+            config.company.name = document.getElementById('headerCompanyName').value;
+            config.company.tagline = document.getElementById('headerTagline').value;
+            saveConfig(config);
+            showToast('Header sauvegardé !', 'success');
+        }
+        
+        function saveHero(e) {
+            e.preventDefault();
+            const config = getConfig();
+            config.hero.badge = document.getElementById('heroBadge').value;
+            config.hero.title = document.getElementById('heroTitle').value;
+            config.hero.titleHighlight = document.getElementById('heroTitleHighlight').value;
+            config.hero.description = document.getElementById('heroDescription').value;
+            config.hero.backgroundImage = document.getElementById('heroBackground').value;
+            config.hero.button1.text = document.getElementById('heroBtn1Text').value;
+            config.hero.button1.url = document.getElementById('heroBtn1Url').value;
+            config.hero.button2.text = document.getElementById('heroBtn2Text').value;
+            config.hero.button2.url = document.getElementById('heroBtn2Url').value;
+            saveConfig(config);
+            showToast('Hero sauvegardé !', 'success');
+        }
+        
+        function saveNavigation(e) {
+            e.preventDefault();
+            const config = getConfig();
+            const items = [];
+            document.querySelectorAll('.nav-item').forEach((item, index) => {
+                const label = item.querySelector('.nav-label').value;
+                const url = item.querySelector('.nav-url').value;
+                if (label && url) {
+                    items.push({
+                        label: label,
+                        url: url,
+                        active: index === 0
+                    });
+                }
+            });
+            config.navigation.items = items;
+            saveConfig(config);
+            showToast('Navigation sauvegardée !', 'success');
+        }
+        
+        function saveColors(e) {
+            e.preventDefault();
+            const config = getConfig();
+            config.colors.primary = document.getElementById('colorPrimary').value;
+            config.colors.secondary = document.getElementById('colorSecondary').value;
+            saveConfig(config);
+            showToast('Couleurs sauvegardées !', 'success');
+        }
+        
+        function saveMap(e) {
+            e.preventDefault();
+            const config = getConfig();
+            config.map.latitude = parseFloat(document.getElementById('mapLatitude').value);
+            config.map.longitude = parseFloat(document.getElementById('mapLongitude').value);
+            config.map.zoom = parseInt(document.getElementById('mapZoom').value);
+            config.map.markerTitle = document.getElementById('mapMarkerTitle').value;
+            config.map.markerAddress = document.getElementById('mapMarkerAddress').value;
+            saveConfig(config);
+            showToast('Carte sauvegardée !', 'success');
+        }
+        
+        function saveStats(e) {
+            e.preventDefault();
+            const config = getConfig();
+            config.stats.experience = parseInt(document.getElementById('statsExperience').value);
+            config.stats.projects = parseInt(document.getElementById('statsProjects').value);
+            config.stats.satisfaction = parseInt(document.getElementById('statsSatisfaction').value);
+            config.stats.thisYear = parseInt(document.getElementById('statsThisYear').value);
+            saveConfig(config);
+            showToast('Stats sauvegardées !', 'success');
+        }
+        
+        // ========================================
+        // PREVIEWS
+        // ========================================
+        function updateHeaderPreview() {
+            document.getElementById('previewLogoBox').textContent = document.getElementById('headerLogoText').value || 'LOGO';
+            document.getElementById('previewCompanyName').textContent = document.getElementById('headerCompanyName').value || 'Nom entreprise';
+            document.getElementById('previewTagline').textContent = document.getElementById('headerTagline').value || 'Sous-titre';
+            document.getElementById('previewPhone').textContent = document.getElementById('headerPhone').value || 'Téléphone';
+        }
+        
+        function updateHeroPreview() {
+            document.getElementById('previewHeroBadge').textContent = document.getElementById('heroBadge').value || 'Badge';
+            document.getElementById('previewHeroTitle').textContent = document.getElementById('heroTitle').value || 'Titre';
+            document.getElementById('previewHeroTitleHighlight').textContent = document.getElementById('heroTitleHighlight').value || 'Titre coloré';
+            document.getElementById('previewHeroDesc').textContent = document.getElementById('heroDescription').value || 'Description';
+            document.getElementById('previewHeroBtn1').textContent = document.getElementById('heroBtn1Text').value || 'Bouton 1';
+            document.getElementById('previewHeroBtn2').textContent = document.getElementById('heroBtn2Text').value || 'Bouton 2';
+            
+            const bgUrl = document.getElementById('heroBackground').value;
+            if (bgUrl) {
+                document.getElementById('previewHeroBg').style.backgroundImage = `url('${bgUrl}')`;
+            }
+        }
+        
+        function updateColorPreview() {
+            const primary = document.getElementById('colorPrimary').value;
+            const secondary = document.getElementById('colorSecondary').value;
+            
+            document.getElementById('colorPrimaryValue').textContent = primary;
+            document.getElementById('colorSecondaryValue').textContent = secondary;
+            
+            document.getElementById('previewColorPrimary').style.background = primary;
+            document.getElementById('previewColorSecondary').style.background = secondary;
+            
+            document.documentElement.style.setProperty('--primary', primary);
+            document.documentElement.style.setProperty('--secondary', secondary);
+        }
+        
+        function updateStatsPreview() {
+            document.getElementById('previewStatExp').textContent = (document.getElementById('statsExperience').value || 0) + '+';
+            document.getElementById('previewStatProj').textContent = (document.getElementById('statsProjects').value || 0) + '+';
+            document.getElementById('previewStatSat').textContent = (document.getElementById('statsSatisfaction').value || 0) + '%';
+            document.getElementById('previewStatYear').textContent = document.getElementById('statsThisYear').value || 0;
+        }
+        
+        // ========================================
+        // NAVIGATION
+        // ========================================
+        function renderNavItems(items) {
+            const container = document.getElementById('navItemsContainer');
+            container.innerHTML = items.map((item, index) => `
+                <div class="nav-item">
+                    <input type="text" class="nav-label" value="${item.label}" placeholder="Nom">
+                    <input type="text" class="nav-url" value="${item.url}" placeholder="URL">
+                    <button type="button" class="btn btn-danger" onclick="removeNavItem(this)">🗑</button>
+                </div>
+            `).join('');
+        }
+        
+        function addNavItem() {
+            const container = document.getElementById('navItemsContainer');
+            const div = document.createElement('div');
+            div.className = 'nav-item';
+            div.innerHTML = `
+                <input type="text" class="nav-label" placeholder="Nom">
+                <input type="text" class="nav-url" placeholder="URL">
+                <button type="button" class="btn btn-danger" onclick="removeNavItem(this)">🗑</button>
+            `;
+            container.appendChild(div);
+            updateNavPreview();
+        }
+        
+        function removeNavItem(btn) {
+            btn.closest('.nav-item').remove();
+            updateNavPreview();
+        }
+        
+        function updateNavPreview() {
+            const items = [];
+            document.querySelectorAll('.nav-item').forEach(item => {
+                const label = item.querySelector('.nav-label').value;
+                if (label) items.push(label);
+            });
+            document.getElementById('previewNav').innerHTML = items.map(label => 
+                `<span style="padding: 8px 16px; background: var(--gray-100); border-radius: var(--radius-md); font-size: 14px;">${label}</span>`
+            ).join('');
+        }
+        
+        // ========================================
+        // MAP PREVIEW
+        // ========================================
+        function initMapPreview() {
+            if (previewMapInstance) return;
+            
+            const config = getConfig();
+            
+            previewMapInstance = L.map('mapPreview', {
+                scrollWheelZoom: false
+            }).setView([config.map.latitude, config.map.longitude], config.map.zoom);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap',
+                maxZoom: 19
+            }).addTo(previewMapInstance);
+            
+            const customIcon = L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="background: ${config.colors.secondary}; border: 3px solid white; border-radius: 50%; width: 36px; height: 36px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white; font-size: 16px;">📍</div>`,
+                iconSize: [36, 36],
+                iconAnchor: [18, 18]
+            });
+            
+            previewMarker = L.marker([config.map.latitude, config.map.longitude], { icon: customIcon })
+                .addTo(previewMapInstance)
+                .bindPopup(`<b>${config.map.markerTitle}</b><br>${config.map.markerAddress}`);
+        }
+        
+        function previewMap() {
+            if (!previewMapInstance) return;
+            
+            const lat = parseFloat(document.getElementById('mapLatitude').value);
+            const lng = parseFloat(document.getElementById('mapLongitude').value);
+            const zoom = parseInt(document.getElementById('mapZoom').value);
+            
+            previewMapInstance.setView([lat, lng], zoom);
+            previewMarker.setLatLng([lat, lng]);
+            previewMarker.setPopupContent(`<b>${document.getElementById('mapMarkerTitle').value}</b><br>${document.getElementById('mapMarkerAddress').value}`);
+        }
+        
+        // ========================================
+        // RENDU DES DEVIS
+        // ========================================
+        function renderLeads() {
+            const leads = LeadSystem.getAll();
+            const container = document.getElementById('leadsContainer');
+            
+            if (leads.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--gray-500);">
+                        <div style="font-size: 48px; margin-bottom: 16px;">📭</div>
+                        <p>Aucun devis reçu pour le moment.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = leads.map(lead => `
+                <div class="lead-item ${lead.status === 'processed' ? 'processed' : ''}">
+                    <div class="lead-header">
+                        <div>
+                            <strong>${lead.name || 'Sans nom'}</strong>
+                            <span class="lead-status ${lead.status || 'new'}">${lead.status === 'processed' ? 'Traité' : 'Nouveau'}</span>
+                        </div>
+                        <small style="color: var(--gray-500);">${new Date(lead.date).toLocaleDateString('fr-FR')}</small>
+                    </div>
+                    <div style="font-size: 14px; color: var(--gray-600); margin-bottom: 8px;">
+                        📞 ${lead.phone || '-'} | ✉️ ${lead.email || '-'}
+                    </div>
+                    <div style="font-size: 14px; color: var(--gray-700); margin-bottom: 8px;">
+                        <strong>Type:</strong> ${lead.projectType || '-'} | <strong>Délai:</strong> ${lead.deadline || '-'}
+                    </div>
+                    <div style="font-size: 13px; color: var(--gray-600); background: white; padding: 10px; border-radius: 8px; margin-bottom: 12px;">
+                        ${lead.message || 'Pas de message'}
+                    </div>
+                    <div class="lead-actions">
+                        ${lead.status !== 'processed' 
+                            ? `<button onclick="updateLeadStatus(${lead.id}, 'processed')" style="background: var(--success); color: white;">✓ Marquer comme traité</button>`
+                            : `<button onclick="updateLeadStatus(${lead.id}, 'new')" style="background: var(--primary); color: white;">↩ Marquer comme nouveau</button>`
+                        }
+                        <button onclick="deleteLead(${lead.id})" style="background: var(--error); color: white;">🗑 Supprimer</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function updateLeadStatus(id, status) {
+            LeadSystem.updateStatus(id, status);
+            renderLeads();
+            showToast('Statut mis à jour', 'success');
+        }
+        
+        function deleteLead(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce devis ?')) {
+                LeadSystem.delete(id);
+                renderLeads();
+                showToast('Devis supprimé', 'success');
+            }
+        }
+        
+        // ========================================
+        // SERVICES
+        // ========================================
+        function renderServices() {
+            const config = getConfig();
+            const container = document.getElementById('servicesContainer');
+            
+            container.innerHTML = config.services.map((service, index) => `
+                <div class="service-item" style="background: var(--gray-50); padding: 20px; border-radius: var(--radius-md); margin-bottom: 16px; border: 1px solid var(--gray-200);">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Icône (Emoji)</label>
+                            <input type="text" class="service-icon" value="${service.icon}" placeholder="🏗️" style="font-size: 24px; text-align: center;">
+                        </div>
+                        <div class="form-group">
+                            <label>Titre du service</label>
+                            <input type="text" class="service-title" value="${service.title}" placeholder="Nom du service">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea class="service-desc" rows="2" placeholder="Description du service">${service.description}</textarea>
+                    </div>
+                    <button type="button" class="btn btn-danger" onclick="removeService(this)" style="margin-top: 8px;">🗑 Supprimer ce service</button>
+                </div>
+            `).join('');
+            
+            updateServicesPreview();
+        }
+        
+        function addService() {
+            const container = document.getElementById('servicesContainer');
+            const div = document.createElement('div');
+            div.className = 'service-item';
+            div.style.cssText = 'background: var(--gray-50); padding: 20px; border-radius: var(--radius-md); margin-bottom: 16px; border: 1px solid var(--gray-200);';
+            div.innerHTML = `
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Icône (Emoji)</label>
+                        <input type="text" class="service-icon" placeholder="🏗️" style="font-size: 24px; text-align: center;">
+                    </div>
+                    <div class="form-group">
+                        <label>Titre du service</label>
+                        <input type="text" class="service-title" placeholder="Nom du service">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea class="service-desc" rows="2" placeholder="Description du service"></textarea>
+                </div>
+                <button type="button" class="btn btn-danger" onclick="removeService(this)" style="margin-top: 8px;">🗑 Supprimer ce service</button>
+            `;
+            container.appendChild(div);
+            
+            // Ajouter les écouteurs d'événements pour le preview en direct
+            div.querySelectorAll('input, textarea').forEach(input => {
+                input.addEventListener('input', updateServicesPreview);
+            });
+        }
+        
+        function removeService(btn) {
+            btn.closest('.service-item').remove();
+            updateServicesPreview();
+        }
+        
+        function updateServicesPreview() {
+            const services = [];
+            document.querySelectorAll('.service-item').forEach(item => {
+                const icon = item.querySelector('.service-icon').value;
+                const title = item.querySelector('.service-title').value;
+                const desc = item.querySelector('.service-desc').value;
+                if (title) {
+                    services.push({ icon: icon || '🔧', title, description: desc });
+                }
+            });
+            
+            const preview = document.getElementById('previewServices');
+            preview.innerHTML = services.map(s => `
+                <div style="background: white; padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--gray-200); text-align: center;">
+                    <div style="font-size: 40px; margin-bottom: 12px;">${s.icon}</div>
+                    <h4 style="font-size: 16px; margin-bottom: 8px;">${s.title}</h4>
+                    <p style="font-size: 13px; color: var(--gray-500);">${s.description}</p>
+                </div>
+            `).join('') || '<p style="color: var(--gray-500); text-align: center;">Aucun service à afficher</p>';
+        }
+        
+        function saveServices() {
+            const config = getConfig();
+            const services = [];
+            
+            document.querySelectorAll('.service-item').forEach(item => {
+                const icon = item.querySelector('.service-icon').value;
+                const title = item.querySelector('.service-title').value;
+                const desc = item.querySelector('.service-desc').value;
+                if (title) {
+                    services.push({
+                        id: Date.now() + Math.random(),
+                        icon: icon || '🔧',
+                        title: title,
+                        description: desc
+                    });
+                }
+            });
+            
+            config.services = services;
+            saveConfig(config);
+            showToast('Services sauvegardés !', 'success');
+        }
+        
+        // ========================================
+        // PORTFOLIO (RÉALISATIONS)
+        // ========================================
+        function renderPortfolio() {
+            const config = getConfig();
+            const container = document.getElementById('portfolioContainer');
+            const portfolio = config.portfolio || [];
+            
+            container.innerHTML = portfolio.map((item, index) => `
+                <div class="portfolio-item-admin" style="background: var(--gray-50); padding: 20px; border-radius: var(--radius-md); margin-bottom: 16px; border: 1px solid var(--gray-200);">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>URL de l'image</label>
+                            <input type="url" class="portfolio-image" value="${item.image || ''}" placeholder="https://images.unsplash.com/...">
+                        </div>
+                        <div class="form-group">
+                            <label>Titre du projet</label>
+                            <input type="text" class="portfolio-title" value="${item.title || ''}" placeholder="Nom du projet">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Catégorie</label>
+                            <input type="text" class="portfolio-category" value="${item.category || ''}" placeholder="Ex: Rénovation, Maçonnerie">
+                        </div>
+                        <div class="form-group">
+                            <label>Date (optionnel)</label>
+                            <input type="text" class="portfolio-date" value="${item.date || ''}" placeholder="Ex: Janvier 2024">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description du projet</label>
+                        <textarea class="portfolio-desc" rows="2" placeholder="Décrivez le projet">${item.description || ''}</textarea>
+                    </div>
+                    <button type="button" class="btn btn-danger" onclick="removePortfolioItem(this)" style="margin-top: 8px;">🗑 Supprimer cette réalisation</button>
+                </div>
+            `).join('');
+            
+            // Ajouter les écouteurs pour le preview
+            document.querySelectorAll('.portfolio-item-admin input, .portfolio-item-admin textarea').forEach(input => {
+                input.addEventListener('input', updatePortfolioPreview);
+            });
+            
+            updatePortfolioPreview();
+        }
+        
+        function addPortfolioItem() {
+            const container = document.getElementById('portfolioContainer');
+            const div = document.createElement('div');
+            div.className = 'portfolio-item-admin';
+            div.style.cssText = 'background: var(--gray-50); padding: 20px; border-radius: var(--radius-md); margin-bottom: 16px; border: 1px solid var(--gray-200);';
+            div.innerHTML = `
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>URL de l'image</label>
+                        <input type="url" class="portfolio-image" placeholder="https://images.unsplash.com/...">
+                    </div>
+                    <div class="form-group">
+                        <label>Titre du projet</label>
+                        <input type="text" class="portfolio-title" placeholder="Nom du projet">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Catégorie</label>
+                        <input type="text" class="portfolio-category" placeholder="Ex: Rénovation, Maçonnerie">
+                    </div>
+                    <div class="form-group">
+                        <label>Date (optionnel)</label>
+                        <input type="text" class="portfolio-date" placeholder="Ex: Janvier 2024">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description du projet</label>
+                    <textarea class="portfolio-desc" rows="2" placeholder="Décrivez le projet"></textarea>
+                </div>
+                <button type="button" class="btn btn-danger" onclick="removePortfolioItem(this)" style="margin-top: 8px;">🗑 Supprimer cette réalisation</button>
+            `;
+            container.appendChild(div);
+            
+            div.querySelectorAll('input, textarea').forEach(input => {
+                input.addEventListener('input', updatePortfolioPreview);
+            });
+        }
+        
+        function removePortfolioItem(btn) {
+            btn.closest('.portfolio-item-admin').remove();
+            updatePortfolioPreview();
+        }
+        
+        function updatePortfolioPreview() {
+            const items = [];
+            document.querySelectorAll('.portfolio-item-admin').forEach(item => {
+                const image = item.querySelector('.portfolio-image').value;
+                const title = item.querySelector('.portfolio-title').value;
+                const category = item.querySelector('.portfolio-category').value;
+                if (title) {
+                    items.push({ image: image || 'https://via.placeholder.com/300x200?text=Pas+d\'image', title, category: category || 'Projet' });
+                }
+            });
+            
+            const preview = document.getElementById('previewPortfolio');
+            preview.innerHTML = items.map(item => `
+                <div style="position: relative; border-radius: var(--radius-md); overflow: hidden; aspect-ratio: 4/3;">
+                    <img src="${item.image}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='https://via.placeholder.com/300x200?text=Image+non+disponible'">
+                    <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 12px; background: linear-gradient(transparent, rgba(0,0,0,0.8)); color: white;">
+                        <span style="font-size: 11px; background: var(--primary); padding: 2px 8px; border-radius: 50px;">${item.category}</span>
+                        <h4 style="font-size: 14px; margin-top: 4px;">${item.title}</h4>
+                    </div>
+                </div>
+            `).join('') || '<p style="color: var(--gray-500); text-align: center;">Aucune réalisation à afficher</p>';
+        }
+        
+        function savePortfolio() {
+            const config = getConfig();
+            const portfolio = [];
+            
+            document.querySelectorAll('.portfolio-item-admin').forEach(item => {
+                const image = item.querySelector('.portfolio-image').value;
+                const title = item.querySelector('.portfolio-title').value;
+                const category = item.querySelector('.portfolio-category').value;
+                const date = item.querySelector('.portfolio-date').value;
+                const desc = item.querySelector('.portfolio-desc').value;
+                
+                if (title) {
+                    portfolio.push({
+                        id: Date.now() + Math.random(),
+                        image: image,
+                        title: title,
+                        category: category,
+                        date: date,
+                        description: desc,
+                        featured: true
+                    });
+                }
+            });
+            
+            config.portfolio = portfolio;
+            saveConfig(config);
+            showToast('Réalisations sauvegardées !', 'success');
+        }
+        
+        // ========================================
+        // TOAST
+        // ========================================
+        function showToast(message, type = 'success') {
+            let container = document.getElementById('toastContainer');
+            
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toastContainer';
+                container.className = 'toast-container';
+                document.body.appendChild(container);
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icons = {
+                success: '✓',
+                error: '✕',
+                info: 'ℹ',
+                warning: '⚠'
+            };
+            
+            toast.innerHTML = `
+                <span style="font-size: 20px;">${icons[type]}</span>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>

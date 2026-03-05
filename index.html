@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Template Universel</title>
+    <meta name="description" content="Template White-Label Universel">
+    <meta name="theme-color" content="#f97316">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <link rel="stylesheet" href="style.css">
+<base target="_blank">
+</head>
+<body>
+    <!-- ========================================
+       HEADER
+    ======================================== -->
+    <header class="header" id="header">
+        <div class="container">
+            <a href="index.html" class="logo">
+                <div class="logo-box" id="logoBox">CBR</div>
+                <div class="logo-text">
+                    <h1 id="companyName">C.B.R. Île-de-France</h1>
+                    <p id="companyTagline">Maçonnerie & Rénovation</p>
+                </div>
+            </a>
+            
+            <nav class="nav" id="mainNav">
+                <a href="index.html" class="active">Accueil</a>
+                <a href="services.html">Services</a>
+                <a href="realisations.html">Réalisations</a>
+                <a href="temoignages.html">Témoignages</a>
+                <a href="contact.html">Contact</a>
+            </nav>
+            
+            <a href="tel:0612345678" class="btn-phone" id="headerPhone">06 12 34 56 78</a>
+            
+            <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ========================================
+       MOBILE MENU
+    ======================================== -->
+    <div class="mobile-menu" id="mobileMenu">
+        <div id="mobileNav">
+            <a href="index.html" class="active">Accueil</a>
+            <a href="services.html">Services</a>
+            <a href="realisations.html">Réalisations</a>
+            <a href="temoignages.html">Témoignages</a>
+            <a href="contact.html">Contact</a>
+            <div class="mobile-menu-footer">
+                <a href="tel:0612345678" class="btn-primary">📞 Appeler maintenant</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+       HERO SECTION
+    ======================================== -->
+    <section class="hero" id="hero">
+        <div class="hero-bg" id="heroBg"></div>
+        <div class="container">
+            <span class="badge animate-fade-in" id="heroBadge">L'excellence en maçonnerie depuis 15 ans</span>
+            <h2 class="hero-title animate-fade-in" style="animation-delay: 0.1s">
+                <span id="heroTitle">Votre Projet de Construction</span><br>
+                <span class="gradient-text" id="heroTitleHighlight">Entre des Mains Expertes</span>
+            </h2>
+            <p class="hero-text animate-fade-in" style="animation-delay: 0.2s" id="heroDescription">
+                Entreprise familiale spécialisée dans la maçonnerie, la rénovation et la construction à Alfortville et en Île-de-France.
+            </p>
+            <div class="hero-buttons animate-fade-in" style="animation-delay: 0.3s">
+                <a href="contact.html" class="btn-primary" id="heroBtn1">📞 Demander un Devis Gratuit</a>
+                <a href="realisations.html" class="btn-secondary" id="heroBtn2">Voir nos Réalisations</a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <div class="mouse"><div class="wheel"></div></div>
+        </div>
+    </section>
+
+    <!-- ========================================
+       STATS SECTION
+    ======================================== -->
+    <section class="stats" id="stats">
+        <div class="container">
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-box">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-number">15+</div>
+                    <div class="stat-label">Années d'expérience</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">🛠️</div>
+                    <div class="stat-number">370+</div>
+                    <div class="stat-label">Projets Réalisés</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">⭐</div>
+                    <div class="stat-number">98%</div>
+                    <div class="stat-label">Clients Satisfaits</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-number">45</div>
+                    <div class="stat-label">Projets cette année</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+       SERVICES SECTION
+    ======================================== -->
+    <section class="services" id="services">
+        <div class="container">
+            <div class="section-header-center">
+                <span class="section-badge">Nos Services</span>
+                <h2 class="section-title">Nos Expertises</h2>
+                <p class="section-subtitle">Des solutions complètes pour tous vos projets</p>
+            </div>
+            <div class="services-grid" id="servicesGrid">
+                <div class="service-card animate-on-scroll">
+                    <div class="service-icon">🏗️</div>
+                    <h3>Maçonnerie Traditionnelle</h3>
+                    <p>Construction et rénovation de murs, façades et structures en pierre, brique ou parpaing.</p>
+                    <a href="services.html" class="service-link">En savoir plus →</a>
+                </div>
+                <div class="service-card animate-on-scroll">
+                    <div class="service-icon">🔨</div>
+                    <h3>Rénovation Complète</h3>
+                    <p>Transformation intégrale de vos espaces avec respect des normes et délais.</p>
+                    <a href="services.html" class="service-link">En savoir plus →</a>
+                </div>
+                <div class="service-card animate-on-scroll">
+                    <div class="service-icon">🚜</div>
+                    <h3>Terrassement</h3>
+                    <p>Préparation des sols, fondations et aménagements extérieurs.</p>
+                    <a href="services.html" class="service-link">En savoir plus →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+       MAP SECTION
+    ======================================== -->
+    <section class="map-section" id="mapSection">
+        <div class="container">
+            <div class="section-header-center">
+                <span class="section-badge">📍 Où nous trouver</span>
+                <h2 class="section-title">Notre adresse</h2>
+                <p class="section-subtitle" id="mapAddress">CBR Travaux - 33 Rue des Pivoines, 94140 Alfortville</p>
+            </div>
+            <div id="map"></div>
+        </div>
+    </section>
+
+    <!-- ========================================
+       CTA SECTION
+    ======================================== -->
+    <section class="cta" id="cta">
+        <div class="cta-bg-pattern"></div>
+        <div class="container">
+            <div class="cta-content">
+                <h2>Prêt à démarrer votre projet ?</h2>
+                <p>Contactez-nous dès maintenant pour un devis gratuit et personnalisé.</p>
+                <div class="cta-buttons">
+                    <a href="tel:0612345678" class="btn-white" id="ctaPhone">
+                        <span>📞</span>
+                        <span id="ctaPhoneText">06 12 34 56 78</span>
+                    </a>
+                    <a href="contact.html" class="btn-outline-white">Formulaire de contact</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+       FOOTER
+    ======================================== -->
+    <footer class="footer" id="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <div class="logo-box small" id="footerLogoBox">CBR</div>
+                        <div>
+                            <h3 id="footerCompanyName">C.B.R. Île-de-France</h3>
+                            <p id="footerTagline">Maçonnerie & Rénovation</p>
+                        </div>
+                    </div>
+                    <p class="footer-desc">Entreprise familiale spécialisée dans la maçonnerie, la rénovation et la construction.</p>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Liens rapides</h4>
+                    <a href="index.html">Accueil</a>
+                    <a href="services.html">Nos Services</a>
+                    <a href="realisations.html">Réalisations</a>
+                    <a href="temoignages.html">Témoignages</a>
+                    <a href="contact.html">Contact</a>
+                </div>
+                
+                <div class="footer-contact">
+                    <h4>Contact</h4>
+                    <p id="footerAddress">📍 33 Rue des Pivoines, 94140 Alfortville</p>
+                    <p id="footerPhone">📞 <a href="tel:0612345678">06 12 34 56 78</a></p>
+                    <p id="footerEmail">✉️ <a href="mailto:contact@cbr-travaux.fr">contact@cbr-travaux.fr</a></p>
+                    <p id="footerHours">🕐 Lun-Ven: 7h00 - 19h00</p>
+                </div>
+                
+                <div class="footer-zones">
+                    <h4>Zone d'intervention</h4>
+                    <div class="zones-tags" id="zonesTags">
+                        <span>Alfortville</span>
+                        <span>Paris</span>
+                        <span>Val-de-Marne</span>
+                    </div>
+                    <div class="guarantee">
+                        <div class="guarantee-icon">🛡️</div>
+                        <div>
+                            <strong>Garantie Décennale</strong>
+                            <p>Tous nos travaux sont couverts</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>© <span id="currentYear">2024</span> <span id="copyrightName">C.B.R. Île-de-France</span>. Tous droits réservés.</p>
+                <div class="footer-legal">
+                    <a href="#">Mentions légales</a>
+                    <a href="admin.html" class="admin-link" title="Administration">⚙️</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="app.js"></script>
+</body>
+</html>
